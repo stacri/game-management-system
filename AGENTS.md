@@ -47,10 +47,25 @@ Do not introduce unnecessary architectural complexity.
 
 ## Version Control
 
-- Use a dedicated branch for each requirement.
+### Branching Strategy
+
+- `main`: stable and accepted application releases.
+- `develop`: integration branch for the upcoming release.
+- `feature/GMS-XXX-description`: implementation of individual requirements.
+- `fix/GMS-XXX-description`: bug fixes.
+- `chore/GMS-XXX-description`: technical and maintenance tasks.
+
+### Development Rules
+
+- Create new feature, fix and chore branches from `develop`.
+- Never implement requirements directly in `main` or `develop`.
 - Include the Jira work item key in branch names and commit messages.
-- Do not merge directly into main.
-- Do not push changes without explicit approval.
+- Do not commit or push changes without explicit approval.
+- Do not merge branches without explicit approval.
+- Never force-push or rewrite shared Git history.
+- Submit completed implementations for human review.
+- Feature branches are merged into `develop` after approval.
+- The `develop` branch is merged into `main` only as part of an approved release.
 
 ## Implementation Output
 
@@ -69,5 +84,47 @@ After implementation, provide:
 - OpenAPI specification
 - Data model
 - Architecture documentation
+
+## Development Workflow
+
+- Inspect the relevant existing implementation before making changes.
+- For complex requirements, prepare an implementation plan and wait for approval.
+- Implement approved changes directly in the assigned working directory.
+- Do not require approval for every individual file edit within the approved scope.
+- Do not modify unrelated functionality.
+- Do not create commits, push branches or merge changes unless explicitly authorized.
+
+## Local Development Environment
+
+- Operating system: Windows.
+- IDE: PyCharm.
+- Shell: PowerShell.
+- Python virtual environment: .venv.
+- Prefer the existing project interpreter: .venv/Scripts/python.exe.
+- Application entry point: app.main:app.
+- Development server port: 8000.
+- Do not install additional dependencies without approval.
+
+## Data Protection
+
+- Preserve existing development database records.
+- Never reset or delete the development database.
+- Use isolated temporary databases for automated tests.
+- Report database schema changes before implementation.
+- Do not modify environment-specific credentials or configuration without approval.
+
+## Review and Handover
+
+After implementation, provide:
+
+- Requirement coverage.
+- Changed files and their purpose.
+- Important implementation decisions.
+- API and database impact.
+- Tests executed and their results.
+- Tests that could not be executed.
+- Remaining risks and limitations.
+
+Leave all implementation changes available for human review.
 
 Report inconsistencies between these sources instead of resolving them through undocumented assumptions.
