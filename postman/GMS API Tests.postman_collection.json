@@ -1,0 +1,609 @@
+{
+  "info": {
+    "_postman_id": "6bd53f04-8451-45f1-944e-bbbd5ba70dc1",
+    "name": "GMS - API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60474591",
+    "_collection_link": "https://go.postman.co/collection/60474591-6bd53f04-8451-45f1-944e-bbbd5ba70dc1?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "00 – Smoke Tests",
+      "item": [
+        {
+          "name": "Verify System Availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Application is running\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.message).to.eql(",
+                  "        \"Game Management System is running\"",
+                  "    );",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Game Catalogue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains an array\", function () {",
+                  "    const games = pm.response.json();",
+                  "",
+                  "    pm.expect(games).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"Games contain valid basic attributes\", function () {",
+                  "    const games = pm.response.json();",
+                  "",
+                  "    games.forEach(game => {",
+                  "",
+                  "        pm.expect(game.id).to.be.a(\"number\");",
+                  "",
+                  "        pm.expect(game.name).to.be.a(\"string\");",
+                  "",
+                  "        pm.expect(game.active).to.be.a(\"boolean\");",
+                  "",
+                  "    });",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/games",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "games"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Games",
+      "item": [
+        {
+          "name": "Positive Tests",
+          "item": [
+            {
+              "name": "TC-GAME-001 – Create Game",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.unset(\"testGameId\");",
+                      "",
+                      "const gameName = \"Test Game \" +",
+                      "    pm.variables.replaceIn(\"{{$guid}}\");",
+                      "",
+                      "pm.collectionVariables.set(",
+                      "    \"testGameName\",",
+                      "    gameName",
+                      ");"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "pm.test(\"HTTP status is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "const response = pm.response.json();",
+                      "",
+                      "pm.test(\"Game ID is valid\", function () {",
+                      "    pm.expect(response.id)",
+                      "        .to.be.a(\"number\")",
+                      "        .and.above(0);",
+                      "});",
+                      "",
+                      "pm.test(\"Game name matches request\", function () {",
+                      "    pm.expect(response.name).to.eql(",
+                      "        pm.collectionVariables.get(\"testGameName\")",
+                      "    );",
+                      "});",
+                      "",
+                      "pm.test(\"Game is active\", function () {",
+                      "    pm.expect(response.active).to.eql(true);",
+                      "});",
+                      "",
+                      "if (pm.response.code === 201) {",
+                      "    pm.collectionVariables.set(",
+                      "        \"testGameId\",",
+                      "        response.id",
+                      "    );",
+                      "}",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"{{testGameName}}\",\r\n    \"active\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/games",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "games"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Negative Tests",
+          "item": [
+            {
+              "name": "TC-GAME-002 – Duplicate Name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status is 409\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});",
+                      "",
+                      "pm.test(\"Duplicate game error returned\", function () {",
+                      "    pm.expect(pm.response.json().detail)",
+                      "        .to.eql(\"Game name already exists\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"{{testGameName}}\",\r\n    \"active\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/games",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "games"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC-GAME-003 – Missing Name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "// HTTP status validation",
+                      "pm.test(\"HTTP status is 422\", function () {",
+                      "    pm.response.to.have.status(422);",
+                      "});",
+                      "",
+                      "// Error structure validation",
+                      "pm.test(\"Response contains validation errors\", function () {",
+                      "    const response = pm.response.json();",
+                      "",
+                      "    pm.expect(response.detail).to.be.an(\"array\");",
+                      "});",
+                      "",
+                      "// Invalid attribute and error type validation",
+                      "pm.test(\"Missing name attribute is reported\", function () {",
+                      "    const errors = pm.response.json().detail;",
+                      "",
+                      "    const nameError = errors.find(error =>",
+                      "        error.loc.includes(\"name\") &&",
+                      "        error.type === \"missing\"",
+                      "    );",
+                      "",
+                      "    pm.expect(nameError).to.exist;",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"active\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/games",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "games"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC-GAME-004 – Empty Name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "// HTTP status validation",
+                      "pm.test(\"HTTP status is 422\", function () {",
+                      "    pm.response.to.have.status(422);",
+                      "});",
+                      "",
+                      "// Error structure validation",
+                      "pm.test(\"Response contains validation errors\", function () {",
+                      "    const response = pm.response.json();",
+                      "",
+                      "    pm.expect(response.detail).to.be.an(\"array\");",
+                      "});",
+                      "",
+                      "// Invalid attribute and error type validation",
+                      "pm.test(\"Empty game name is rejected\", function () {",
+                      "    const errors = pm.response.json().detail;",
+                      "",
+                      "    const nameError = errors.find(error =>",
+                      "        error.loc.includes(\"name\") &&",
+                      "        error.type === \"string_too_short\"",
+                      "    );",
+                      "",
+                      "    pm.expect(nameError).to.exist;",
+                      "});",
+                      "",
+                      "// Minimum length validation",
+                      "pm.test(\"Minimum name length is 1\", function () {",
+                      "    const errors = pm.response.json().detail;",
+                      "",
+                      "    const nameError = errors.find(error =>",
+                      "        error.loc.includes(\"name\") &&",
+                      "        error.type === \"string_too_short\"",
+                      "    );",
+                      "",
+                      "    pm.expect(nameError.ctx.min_length).to.eql(1);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"\",\r\n    \"active\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/games",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "games"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC-GAME-005 – Invalid Active Value",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "// HTTP status validation",
+                      "pm.test(\"HTTP status is 422\", function () {",
+                      "    pm.response.to.have.status(422);",
+                      "});",
+                      "",
+                      "// Error structure validation",
+                      "pm.test(\"Response contains validation errors\", function () {",
+                      "    const response = pm.response.json();",
+                      "",
+                      "    pm.expect(response.detail).to.be.an(\"array\");",
+                      "});",
+                      "",
+                      "// Invalid attribute and error type validation",
+                      "pm.test(\"Invalid active value is rejected\", function () {",
+                      "    const errors = pm.response.json().detail;",
+                      "",
+                      "    const activeError = errors.find(error =>",
+                      "        error.loc.includes(\"active\") &&",
+                      "        error.type === \"bool_parsing\"",
+                      "    );",
+                      "",
+                      "    pm.expect(activeError).to.exist;",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Test Game Invalid Active\",\r\n    \"active\": \"invalid\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseURL}}/games",
+                  "host": [
+                    "{{baseURL}}"
+                  ],
+                  "path": [
+                    "games"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "99 – Teardown",
+      "item": [
+        {
+          "name": "Cleanup Test Game",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.collectionVariables.get(\"testGameId\");",
+                  "const name = pm.collectionVariables.get(\"testGameName\");",
+                  "",
+                  "if (!id || !name || !name.startsWith(\"Test Game \")) {",
+                  "    console.warn(\"No valid test game to delete\");",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Test game successfully deleted\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/games/test-data/{{testGameId}}?name={{testGameName}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "games",
+                "test-data",
+                "{{testGameId}}"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "{{testGameName}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify CleanUp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const games = pm.response.json();",
+                  "",
+                  "const testGameId = Number(",
+                  "    pm.collectionVariables.get(\"testGameId\")",
+                  ");",
+                  "",
+                  "const testGameName =",
+                  "    pm.collectionVariables.get(\"testGameName\");",
+                  "",
+                  "const gameExists = games.some(game =>",
+                  "    game.id === testGameId ||",
+                  "    game.name === testGameName",
+                  ");",
+                  "",
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Test game is no longer present\", function () {",
+                  "    pm.expect(gameExists).to.be.false;",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 && !gameExists) {",
+                  "    pm.collectionVariables.unset(\"testGameId\");",
+                  "    pm.collectionVariables.unset(\"testGameName\");",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/games",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "games"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "protocolProfileBehavior": {
+    "followRedirects": false
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "{",
+          "    const testOrigin = \"http://127.0.0.1:8001\";",
+          "",
+          "    function blockRegressionRequest(message) {",
+          "        console.error(\"GMS regression request blocked: \" + message);",
+          "        pm.execution.skipRequest();",
+          "    }",
+          "",
+          "    const requestUrl = pm.variables.replaceIn(pm.request.url.toString());",
+          "    if (pm.environment.get(\"baseURL\") !== testOrigin ||",
+          "        !(requestUrl === testOrigin || requestUrl.startsWith(testOrigin + \"/\"))) {",
+          "        blockRegressionRequest(\"Select the GMS TEST environment and use its baseURL.\");",
+          "    } else {",
+          "        pm.sendRequest({",
+          "            url: testOrigin + \"/\",",
+          "            method: \"GET\",",
+          "            header: { \"Cache-Control\": \"no-cache\", \"X-GMS-Identity-Probe\": \"1\" }",
+          "        }, function (error, response) {",
+          "            if (error || !response || response.code !== 200 ||",
+          "                response.headers.get(\"X-GMS-Environment\") !== \"TEST\" ||",
+          "                response.headers.get(\"X-GMS-Environment-Origin\") !== testOrigin) {",
+          "                blockRegressionRequest(\"The server did not confirm that it is running in TEST.\");",
+          "            }",
+          "        });",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ]
+}

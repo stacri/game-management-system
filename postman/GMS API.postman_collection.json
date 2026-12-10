@@ -1,0 +1,172 @@
+{
+  "info": {
+    "_postman_id": "44d1fbd0-e3b7-457b-a2fa-fa0bb1388ac0",
+    "name": "GMS - API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60474591",
+    "_collection_link": "https://go.postman.co/collection/60474591-44d1fbd0-e3b7-457b-a2fa-fa0bb1388ac0?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "00 - System",
+      "item": [
+        {
+          "name": "System Availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Games",
+      "item": [
+        {
+          "name": "Get All Games",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains games\", function () {",
+                  "    const games = pm.response.json();",
+                  "    pm.expect(games).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"Every game has an ID\", function () {",
+                  "    const games = pm.response.json();",
+                  "",
+                  "    games.forEach(game => {",
+                  "        pm.expect(game).to.have.property(\"id\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/games",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "games"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "// HTTP status validation",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Response data validation",
+                  "pm.test(\"Response contains game attributes\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response).to.have.property(\"id\");",
+                  "    pm.expect(response).to.have.property(\"name\");",
+                  "    pm.expect(response).to.have.property(\"active\");",
+                  "});",
+                  "",
+                  "// Request and response comparison",
+                  "pm.test(\"Created game matches request data\", function () {",
+                  "    const request = JSON.parse(pm.request.body.raw);",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.name).to.eql(request.name);",
+                  "    pm.expect(response.active).to.eql(request.active);",
+                  "});",
+                  "",
+                  "// ID validation",
+                  "pm.test(\"Generated ID is a positive integer\", function () {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(Number.isInteger(response.id)).to.be.true;",
+                  "    pm.expect(response.id).to.be.above(0);",
+                  "});",
+                  "",
+                  "// Save generated ID for future requests",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set(\"gameId\", response.id);",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Artemis spin\",\r\n    \"active\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/games",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "games"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gameId",
+      "value": ""
+    }
+  ]
+}
