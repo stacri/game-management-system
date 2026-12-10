@@ -1,7 +1,6 @@
-import os
-
 from fastapi import APIRouter, HTTPException, Response
 
+from app.config import get_settings
 from app.schemas.game import Game, GameCreate
 from app.services import game_service
 
@@ -40,7 +39,7 @@ def create_game(game: GameCreate):
 )
 def delete_test_game(game_id: int, name: str):
 
-    if os.getenv("GMS_TEST_MODE") != "true":
+    if not get_settings().cleanup_enabled:
         raise HTTPException(
             status_code=404,
             detail="Not found"

@@ -36,6 +36,19 @@ Do not introduce unnecessary architectural complexity.
 - Avoid unnecessary external dependencies.
 - Do not introduce frontend functionality unless requested.
 
+## Commit and Integration Policy
+
+- Implement changes in a dedicated feature, fix or chore branch based on develop.
+- Execute relevant developer tests before submitting the implementation.
+- Commit and push implementation changes only when explicitly authorized.
+- Include the Jira work item key in commit messages.
+- A commit does not constitute requirement acceptance.
+- Create a pull request targeting develop when requested.
+- Human code review and acceptance testing are required before merging.
+- Never merge into develop or main without explicit human approval.
+- Never force-push or rewrite shared Git history.
+- Provide the working directory and branch name during implementation handover.
+
 ## Testing
 
 - Preserve existing regression tests.
