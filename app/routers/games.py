@@ -1,6 +1,9 @@
-from fastapi import APIRouter, HTTPException, Response
+from typing import Annotated
+
+from fastapi import APIRouter, Body, HTTPException, Response
 
 from app.config import get_settings
+from app.schemas.error import ErrorResponse
 from app.schemas.game import Game, GameCreate
 from app.services import game_service
 
@@ -10,17 +13,65 @@ router = APIRouter(
 )
 
 
-@router.get("", response_model=list[Game])
+@router.get(
+    "",
+    operation_id="getGames",
+    summary="List registered games",
+    description="Return the game catalogue in ID order, including inactive games.",
+    response_model=list[Game],
+    response_description="List of registered games.",
+    responses={
+        200: {
+            "content": {
+                "application/json": {
+                    "example": [
+                        {"id": 1, "name": "Example Adventure", "active": True},
+                        {"id": 2, "name": "Example Puzzle", "active": False},
+                    ],
+                },
+            },
+        },
+    },
+)
 def get_games():
     return game_service.get_games()
 
 
 @router.post(
     "",
+    operation_id="createGame",
+    summary="Register a game",
+    description="Register a game with a unique name. New games are active by default.",
     response_model=Game,
-    status_code=201
+    status_code=201,
+    response_description="The registered game with its assigned ID.",
+    responses={
+        201: {
+            "content": {
+                "application/json": {
+                    "example": {"id": 1, "name": "Example Adventure", "active": True},
+                },
+            },
+        },
+        409: {
+            "model": ErrorResponse,
+            "description": "A game with the same name already exists.",
+        },
+    },
 )
-def create_game(game: GameCreate):
+def create_game(
+    game: Annotated[
+        GameCreate,
+        Body(
+            openapi_examples={
+                "newGame": {
+                    "summary": "Register an active game",
+                    "value": {"name": "Example Adventure", "active": True},
+                },
+            },
+        ),
+    ],
+):
 
     try:
         return game_service.create_game(game)

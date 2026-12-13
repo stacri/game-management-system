@@ -66,7 +66,7 @@ class EnvironmentIsolationTests(unittest.TestCase):
             listener.bind(("127.0.0.1", 0))
             return listener.getsockname()[1]
 
-    def request(self, port, path, method="GET", body=None):
+    def request(self, port, path, method="GET", body=None, *, decode_json=True):
         connection = HTTPConnection("127.0.0.1", port, timeout=1)
         try:
             connection.request(
@@ -75,7 +75,8 @@ class EnvironmentIsolationTests(unittest.TestCase):
             )
             response = connection.getresponse()
             payload = response.read()
-            return response.status, response.headers, json.loads(payload) if payload else None
+            body = json.loads(payload) if decode_json and payload else payload or None
+            return response.status, response.headers, body
         finally:
             connection.close()
 
@@ -159,6 +160,46 @@ class EnvironmentIsolationTests(unittest.TestCase):
         self.assertFalse(game["active"])
         self.assertIn(game, self.request(dev, "/games")[2])
         self.assertEqual(self.test.read_bytes(), test_before)
+
+    def test_public_openapi_and_swagger_ui_in_dev_and_test(self):
+        snapshot = (ROOT / "docs" / "api" / "openapi.json").read_text(encoding="utf-8")
+        expected = json.loads(snapshot)
+        for mode in ("DEV", "TEST"):
+            with self.subTest(mode=mode):
+                port = self.start_server(mode, cleanup=True)
+                status, headers, body = self.request(port, "/docs", decode_json=False)
+                self.assertEqual(status, 200)
+                self.assertIn("text/html", headers["Content-Type"])
+                self.assertIn(b"Swagger UI", body)
+                self.assertIn(b"/openapi.json", body)
+                status, _, spec = self.request(port, "/openapi.json")
+                self.assertEqual(status, 200)
+                self.assertEqual(spec, expected)
+
+                status, headers, body = self.request(port, "/")
+                self.assertEqual(status, 200)
+                self.assertEqual(body, {"message": "Game Management System is running"})
+                self.assertEqual(headers["X-GMS-Environment"], mode)
+                self.assertEqual(headers["X-GMS-Environment-Origin"], f"http://127.0.0.1:{port}")
+                self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_game_creation_name_boundaries_and_conflict_body(self):
+        test = self.start_server("TEST")
+        for length in (0, 101):
+            with self.subTest(length=length):
+                status, _, body = self.request(test, "/games", "POST", {"name": "a" * length})
+                self.assertEqual(status, 422)
+                self.assertEqual(body["detail"][0]["loc"], ["body", "name"])
+        for length in (1, 100):
+            with self.subTest(length=length):
+                name = "b" * length
+                status, _, body = self.request(test, "/games", "POST", {"name": name, "active": False})
+                self.assertEqual(status, 201)
+                self.assertEqual(body["name"], name)
+                self.assertIs(body["active"], False)
+        status, _, body = self.request(test, "/games", "POST", {"name": "b"})
+        self.assertEqual(status, 409)
+        self.assertEqual(body, {"detail": "Game name already exists"})
 
     def test_test_cleanup_requires_opt_in(self):
         test = self.start_server("TEST")
