@@ -96,8 +96,32 @@ their own SQLite fixtures.
 
 ## API Documentation
 
-- Swagger UI: http://127.0.0.1:8000/docs
-- OpenAPI: http://127.0.0.1:8000/openapi.json
+Swagger UI is served at `/docs` and the live OpenAPI contract at `/openapi.json`
+in both DEV and TEST. The versioned snapshot is `docs/api/openapi.json`.
+
+### Regenerate and validate the contract
+
+Update the FastAPI route metadata or Pydantic schemas, then run these commands
+from the repository root with the app dependencies installed.
+
+```powershell
+python -m scripts.export_openapi
+python -m unittest discover -s tests -p test_openapi_contract.py -v
+```
+
+The export uses FastAPI's schema generation without starting a server or opening
+a database. The test compares the parsed snapshot with the generated contract.
+For independent OpenAPI 3.1 validation, install `openapi-spec-validator` in a
+development environment and run `openapi-spec-validator docs/api/openapi.json`.
+Review the snapshot diff with the API changes, including operation IDs, and
+keep credentials, sensitive configuration, and environment-specific URLs out
+of the published contract.
+
+### Internal TEST cleanup
+
+`DELETE /games/test-data/{game_id}` removes regression fixtures. It requires
+TEST with `GMS_TEST_MODE=true`, a matching ID and name, and a name beginning
+with `Test Game `. It is excluded from the consumer-facing OpenAPI contract.
 
 ## Project Status
 
